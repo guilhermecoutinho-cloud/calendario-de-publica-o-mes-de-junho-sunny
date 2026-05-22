@@ -1,265 +1,275 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendário de Conteúdo - Sunny</title>
+    <title>Apresentação de Estratégia - Sunny Energia</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background-color: #020617; /* slate-950 */
         }
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 0.5rem;
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Outfit', sans-serif;
         }
-        .day-cell {
-            aspect-ratio: 1;
-            transition: all 0.2s ease;
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7); /* slate-900 com opacidade */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
-        .day-cell:hover:not(.empty) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        
+        /* Custom Animations */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
         }
-        .day-cell.active {
-            ring: 2px;
-            ring-color: #eab308; /* yellow-500 */
-            border-color: #eab308;
-            background-color: #fefce8; /* yellow-50 */
+        .animate-blob {
+            animation: blob 7s infinite;
         }
-        .tag {
-            font-size: 0.65rem;
-            padding: 0.125rem 0.375rem;
-            border-radius: 9999px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.025em;
+        .animation-delay-2000 {
+            animation-delay: 2s;
         }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
+        .animation-delay-4000 {
+            animation-delay: 4s;
         }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1; 
+
+        @keyframes gradient-x {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 4px;
+        .animate-gradient-x {
+            background-size: 200% 200%;
+            animation: gradient-x 3s ease infinite;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
+
+        /* Card Hover Effects */
+        .post-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .post-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(234, 179, 8, 0.15), 0 0 20px rgba(234, 179, 8, 0.1);
+            border-color: rgba(234, 179, 8, 0.4);
+        }
+        
+        /* Shimmer Button Effect */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg);
+            animation: shimmer 2.5s infinite;
+        }
+        @keyframes shimmer {
+            100% { left: 200%; }
         }
     </style>
 </head>
-<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="text-slate-300 antialiased selection:bg-yellow-500 selection:text-slate-900">
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200 shadow-sm z-10 flex-shrink-0">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center text-white shadow-md">
+    <!-- Navbar Minimalista com Efeito Glass Escuro -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass-card shadow-sm shadow-black/50" data-aos="fade-down" data-aos-duration="800">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 group cursor-pointer">
+                <div class="w-10 h-10 bg-gradient-to-tr from-orange-500 to-yellow-400 rounded-xl flex items-center justify-center text-slate-900 shadow-lg shadow-orange-500/20 group-hover:rotate-12 transition-transform duration-300">
                     <i data-lucide="sun" class="w-6 h-6"></i>
                 </div>
-                <div>
-                    <h1 class="font-bold text-xl leading-tight">Sunny Energia</h1>
-                    <p class="text-xs text-slate-500 font-medium">Calendário de Conteúdo • Junho</p>
-                </div>
+                <span class="font-heading font-bold text-2xl text-white tracking-tight group-hover:text-yellow-400 transition-colors duration-300">Sunny</span>
             </div>
-            <div class="hidden sm:flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
-                <i data-lucide="calendar" class="w-4 h-4"></i>
-                <span>15 Publicações Estratégicas</span>
+            <div class="hidden md:flex gap-8 text-sm font-semibold text-slate-400">
+                <a href="#estrategia" class="hover:text-yellow-400 hover:-translate-y-0.5 transition-all">Estratégia</a>
+                <a href="#calendario" class="hover:text-yellow-400 hover:-translate-y-0.5 transition-all">Conteúdo de Junho</a>
+            </div>
+            <a href="#calendario" class="bg-white text-slate-900 px-6 py-2.5 rounded-full text-sm font-bold hover:bg-yellow-400 hover:shadow-[0_0_15px_rgba(250,204,21,0.5)] transition-all transform hover:scale-105">
+                Ver Planejamento
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section Animada Dark -->
+    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden flex items-center min-h-[90vh]">
+        <div class="absolute inset-0 bg-slate-950 -z-20"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 mix-blend-overlay -z-15"></div>
+        
+        <!-- Blobs Animados no Fundo (Efeito Brilho/Glow) -->
+        <div class="absolute top-10 right-10 w-80 h-80 bg-yellow-500 rounded-full filter blur-[120px] opacity-20 animate-blob -z-10"></div>
+        <div class="absolute top-20 right-56 w-72 h-72 bg-orange-600 rounded-full filter blur-[100px] opacity-20 animate-blob animation-delay-2000 -z-10"></div>
+        <div class="absolute -bottom-10 left-20 w-96 h-96 bg-amber-600 rounded-full filter blur-[120px] opacity-15 animate-blob animation-delay-4000 -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative text-center z-10">
+            <h1 class="font-heading text-5xl lg:text-7xl font-extrabold text-white mb-6 tracking-tight leading-tight" data-aos="zoom-in" data-aos-duration="1000" data-aos-delay="100">
+                Conteúdos do mês de <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-500 animate-gradient-x">
+                    Junho
+                </span>
+            </h1>
+            
+            <p class="text-lg lg:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-medium" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+                Transformando a percepção de custo em <b class="text-white">desejo de investimento</b>. Uma narrativa visual construída para gerar impacto, autoridade e conexão.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
+                <a href="#calendario" class="btn-shimmer px-8 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-slate-950 rounded-full font-extrabold text-lg hover:from-yellow-300 hover:to-orange-400 transition-all shadow-[0_0_25px_rgba(249,115,22,0.4)] flex items-center justify-center gap-2 transform hover:scale-105">
+                    Explorar Estratégia <i data-lucide="arrow-down" class="w-5 h-5 animate-bounce"></i>
+                </a>
             </div>
         </div>
-    </header>
+    </section>
 
-    <!-- Main Content -->
-    <main class="flex-1 overflow-hidden flex flex-col lg:flex-row max-w-7xl mx-auto w-full">
-        
-        <!-- Left: Calendar -->
-        <section class="w-full lg:w-3/5 p-4 sm:p-6 lg:p-8 overflow-y-auto border-r border-slate-200">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-2xl font-bold text-slate-800">Junho</h2>
-                <div class="flex gap-2">
-                    <span class="flex items-center gap-1 text-xs font-medium text-slate-500"><div class="w-2 h-2 rounded-full bg-pink-500"></div> Reels</span>
-                    <span class="flex items-center gap-1 text-xs font-medium text-slate-500"><div class="w-2 h-2 rounded-full bg-blue-500"></div> Lifestyle</span>
-                    <span class="flex items-center gap-1 text-xs font-medium text-slate-500"><div class="w-2 h-2 rounded-full bg-orange-500"></div> Sazonal</span>
+    <!-- Feed de Conteúdo Animado Dark -->
+    <section id="calendario" class="py-24 bg-slate-950 border-t border-slate-800 relative overflow-hidden">
+        <!-- Detalhe visual de fundo -->
+        <div class="absolute left-0 top-40 w-[800px] h-[800px] bg-slate-900 rounded-full -ml-96 opacity-50 pointer-events-none filter blur-[100px]"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6" data-aos="fade-in">
+                <div>
+                    <span class="text-yellow-500 font-bold tracking-wider uppercase text-sm mb-2 block flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i> O Plano de Ação
+                    </span>
+                    <h2 class="font-heading text-4xl md:text-5xl font-bold text-white">Timeline de Publicações</h2>
                 </div>
-            </div>
-
-            <!-- Days of Week -->
-            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-sm font-semibold text-slate-400">
-                <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
-            </div>
-
-            <!-- Calendar Grid -->
-            <div id="calendar-grid" class="calendar-grid">
-                <!-- Generado via JS -->
-            </div>
-        </section>
-
-        <!-- Right: Detail Panel -->
-        <section class="w-full lg:w-2/5 p-4 sm:p-6 lg:p-8 bg-slate-50 overflow-y-auto flex flex-col" id="detail-panel">
-            <div class="flex-1 flex flex-col items-center justify-center text-center text-slate-400" id="empty-state">
-                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-                    <i data-lucide="pointer" class="w-8 h-8 text-slate-300"></i>
-                </div>
-                <h3 class="text-lg font-medium text-slate-600 mb-1">Selecione um dia</h3>
-                <p class="text-sm">Clique em um dia destacado no calendário para ver os detalhes da publicação.</p>
-            </div>
-
-            <!-- Content Area (Hidden by default) -->
-            <div id="content-detail" class="hidden h-full flex flex-col">
-                <div class="flex items-center justify-between mb-4">
-                    <span id="detail-date" class="text-sm font-bold text-yellow-600 bg-yellow-100 px-3 py-1 rounded-md"></span>
-                    <span id="detail-format" class="tag bg-slate-200 text-slate-700"></span>
-                </div>
-                
-                <h2 id="detail-title" class="text-2xl font-bold text-slate-800 mb-6 leading-tight"></h2>
-                
-                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 mb-4 flex-1">
-                    <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <i data-lucide="layout-template" class="w-4 h-4"></i> Estrutura / Roteiro
-                    </h4>
-                    <div id="detail-structure" class="text-slate-700 text-sm space-y-3 whitespace-pre-line leading-relaxed">
-                        <!-- Content goes here -->
+                <div class="bg-slate-800 px-6 py-3 rounded-2xl shadow-sm border border-slate-700 flex items-center gap-3">
+                    <div class="bg-yellow-500/20 p-2 rounded-lg text-yellow-400 border border-yellow-500/20">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
                     </div>
-                </div>
-
-                <div id="objective-container" class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-5 shadow-sm border border-yellow-100 mt-auto">
-                    <h4 class="text-sm font-bold text-yellow-700 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i data-lucide="target" class="w-4 h-4"></i> Objetivo
-                    </h4>
-                    <p id="detail-objective" class="text-yellow-900 text-sm font-medium"></p>
+                    <span class="font-bold text-slate-200">15 Posts Estratégicos</span>
                 </div>
             </div>
-        </section>
-    </main>
 
+            <!-- Grid onde os cartões serão injetados -->
+            <div id="posts-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cartões gerados dinamicamente via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Animado Dark -->
+    <section class="py-24 bg-black text-white relative overflow-hidden border-t border-slate-900">
+        <!-- Efeito de luz solar animado no fundo -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl bg-yellow-600 opacity-20 blur-[150px] rounded-full pointer-events-none animate-pulse"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30 mix-blend-screen"></div>
+        
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10" data-aos="zoom-in" data-aos-duration="1000">
+            <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center text-slate-950 shadow-[0_0_40px_rgba(249,115,22,0.4)] mb-8 -rotate-3 border border-yellow-300/50">
+                <i data-lucide="rocket" class="w-10 h-10"></i>
+            </div>
+            <h2 class="font-heading text-4xl md:text-6xl font-bold mb-6 text-white tracking-tight">Prontos para decolar?</h2>
+            <p class="text-slate-400 text-lg md:text-xl mb-12 font-medium max-w-2xl mx-auto">
+                Aprovando este cronograma, iniciamos imediatamente a produção das artes, roteiros de vídeo e agendamentos.
+            </p>
+            <button onclick="alert('Conectado à sua ferramenta de aprovação, WhatsApp ou E-mail!')" class="btn-shimmer px-10 py-5 bg-white text-slate-950 rounded-full font-extrabold text-lg hover:bg-yellow-400 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:shadow-[0_0_40px_rgba(250,204,21,0.5)] inline-flex items-center gap-3 transform hover:scale-105 group">
+                Aprovar Planejamento Agora
+                <i data-lucide="check-circle" class="w-6 h-6 text-slate-950 group-hover:scale-110 transition-transform"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <!-- AOS Animações On Scroll -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        // Inicializa ícones
+        // Inicializa ícones Lucide
         lucide.createIcons();
 
-        // Dados do Calendário (Mapeamento do Word)
-        // Cores baseadas no formato: Reel=pink, Carrossel=green, Lifestyle=blue, Sazonal/Humor=orange
-        const postsData = {
-            2: { title: "Quanto você jogou fora na conta de luz?", format: "REEL IMPACTO", color: "pink", obj: "Gerar impacto e urgência sobre o dinheiro perdido.", structure: "• Pessoa abrindo conta de energia\n• Zoom no valor\n• Corte dramático\n• Aparece cálculo na tela:\n  \"R$350/mês = R$4.200 por ano\"\n• Entra solução Sunny." },
-            4: { title: "Sua casa começa a trabalhar pra você", format: "LIFESTYLE", color: "blue", obj: "Gerar desejo de conforto e vida sem preocupações.", structure: "• Café da manhã tranquilo\n• Ar-condicionado ligado\n• Banho quente\n• Máquina lavando roupa\n• Texto na tela:\n  \"enquanto sua casa gera economia ☀️\"" },
-            6: { title: "Mitos sobre energia solar", format: "CARROSSEL", color: "green", obj: "Engajamento + Quebra de objeção.", structure: "Slides:\n1. \"Não funciona em dias nublados\"\n2. \"É só pra rico\"\n3. \"A manutenção é cara\"\n4. \"Não vale a pena\"\nÚltimo slide:\n\"Qual mito você acreditava?\"" },
-            9: { title: "Antes x Depois da conta", format: "PROVA SOCIAL", color: "indigo", obj: "Comprovar resultados reais.", structure: "Mostrar:\n• Conta antes (valor alto)\n• Conta depois (taxa mínima)\n• Mostrar a economia real em R$\n* Pode usar imagens de residência, comércio ou empresa parceira." },
-            11: { title: "Copa: Quanto custa assistir sem energia solar?", format: "HUMOR / SAZONAL", color: "orange", obj: "Engajamento + conscientização aproveitando a febre da Copa.", structure: "• Funcionário faz cálculo exagerado:\n  📺 TV + ❄️ ar + 🥩 churrasqueira elétrica + 💡 luzes\n• Final:\n  \"A emoção do jogo já basta, não passe sufoco com a conta.\"" },
-            12: { title: "Dia dos Namorados", format: "CASAL / LIFESTYLE", color: "red", obj: "Humanização + Conexão emocional.", structure: "• Casal em casa, conforto, rotina, clima aconchegante.\n• Frase principal:\n  \"Relacionamento saudável é dividir a vida… e diminuir a conta de luz ☀️❤️\"" },
-            15: { title: "Quanto custa NÃO ter energia solar?", format: "REEL", color: "pink", obj: "Mostrar o impacto financeiro a longo prazo.", structure: "• Soma rápida na tela: conta de luz x anos.\n• Comparação:\n  \"Isso poderia virar:\n  ✈️ viagem\n  🚗 carro\n  🏖️ férias\"" },
-            17: { title: "Tour da instalação", format: "REEL BASTIDOR", color: "pink", obj: "Gerar confiança e mostrar profissionalismo.", structure: "Cenas rápidas:\n• Equipe Sunny chegando\n• Processo de instalação\n• Drone filmando de cima\n• Placas posicionadas\n• Resultado final impecável." },
-            19: { title: "Cliente recebendo a primeira conta", format: "ENCENAÇÃO", color: "purple", obj: "Mostrar o alívio pós-instalação.", structure: "• Pessoa tensa esperando um valor alto.\n• Abre o celular ou carta.\n• Conta vem no valor mínimo.\n• Reação: \"Só isso?\"" },
-            21: { title: "Copa: Quem entende de economia torce assim", format: "LIFESTYLE / SAZONAL", color: "orange", obj: "Desejo + Posicionamento de marca (Campeã).", structure: "• Casa bonita, família reunida.\n• TV ligada no jogo, ambiente climatizado.\n• Texto:\n  \"Energia solar é investimento de campeão ☀️🏆\"" },
-            23: { title: "Festa Junina: A única fogueira", format: "TEMA JUNHO", color: "orange", obj: "Conteúdo sazonal + divertido.", structure: "• Visual: Chapéu, camisa xadrez, estética junina.\n• Ideia divertida:\n  \"A única fogueira que vale a pena é a da festa junina — não a do seu dinheiro na conta de luz.\"" },
-            24: { title: "Festa Junina Sunny (Equipe)", format: "TEMA JUNHO", color: "orange", obj: "Humanizar a equipe com conteúdo divertido.", structure: "• Equipe caracterizada na empresa.\n• Frases estilo correio elegante:\n  🔥 \"A única fogueira que a gente gosta é a do arraiá\"\n  🔥 \"Porque queimar dinheiro na conta de luz ninguém merece\"" },
-            26: { title: "3 aparelhos que mais gastam energia", format: "EDUCATIVO", color: "teal", obj: "Informar e gerar necessidade do sistema solar.", structure: "Mostrar consumo de:\n1. Chuveiro\n2. Ar-condicionado\n3. Torneira elétrica\n\nFinal:\n\"Agora imagina usar tudo isso sem medo da conta chegar.\"" },
-            28: { title: "Perguntas que TODO cliente faz", format: "HUMOR / EDUCATIVO", color: "teal", obj: "Tirar dúvidas frequentes de forma leve.", structure: "Funcionários respondendo rápido para a câmera:\n• \"Funciona na chuva?\"\n• \"Tem energia à noite?\"\n• \"Precisa limpar?\"\n• \"Quanto tempo dura?\"" },
-            30: { title: "Quanto sua empresa poderia economizar?", format: "B2B", color: "blue", obj: "Atrair clientes empresariais (Ticket alto).", structure: "Mostrar imagens de nichos:\n• Comércio\n• Escritório\n• Clínica\n• Mercado\n\nTexto: \"Todo mês sua empresa perde dinheiro sem perceber.\"" }
-        };
+        // Inicializa AOS (Animações de rolagem)
+        AOS.init({
+            once: true, // Anima apenas uma vez ao rolar para baixo
+            offset: 50,  // Dispara a animação um pouco antes
+            duration: 700,
+            easing: 'ease-out-cubic',
+        });
 
-        // Render Calendar
-        const calendarGrid = document.getElementById('calendar-grid');
-        // Junho de 2026 começa na Segunda-feira (Dom = vazio, Seg = 1)
-        const startOffset = 1; 
-        const daysInMonth = 30;
+        // Dados dos posts estruturados para Dark Mode
+        const postsData = [
+            { day: 2, title: "Quanto você jogou fora na conta de luz?", format: "REEL IMPACTO", formatColor: "bg-pink-500/20 text-pink-400 border-pink-500/30", icon: "video", obj: "Gerar impacto e urgência sobre o dinheiro perdido.", structure: "• Pessoa abrindo conta de energia\n• Zoom no valor\n• Corte dramático\n• Aparece cálculo na tela:\n  \"R$350/mês = R$4.200 por ano\"\n• Entra solução Sunny." },
+            { day: 4, title: "Sua casa começa a trabalhar pra você", format: "LIFESTYLE", formatColor: "bg-blue-500/20 text-blue-400 border-blue-500/30", icon: "image", obj: "Gerar desejo de conforto e vida sem preocupações.", structure: "• Café da manhã tranquilo\n• Ar-condicionado ligado\n• Banho quente\n• Máquina lavando roupa\n• Texto na tela:\n  \"enquanto sua casa gera economia ☀️\"" },
+            { day: 6, title: "Mitos sobre energia solar", format: "CARROSSEL", formatColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30", icon: "images", obj: "Engajamento + Quebra de objeção.", structure: "Slides:\n1. \"Não funciona em dias nublados\"\n2. \"É só pra rico\"\n3. \"A manutenção é cara\"\n4. \"Não vale a pena\"\nÚltimo slide:\n\"Qual mito você acreditava?\"" },
+            { day: 9, title: "Antes x Depois da conta", format: "PROVA SOCIAL", formatColor: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30", icon: "trending-down", obj: "Comprovar resultados reais.", structure: "Mostrar:\n• Conta antes (valor alto)\n• Conta depois (taxa mínima)\n• Mostrar a economia real em R$\n* Pode usar imagens de residência ou comércio." },
+            { day: 11, title: "Copa: Quanto custa assistir sem energia?", format: "HUMOR / SAZONAL", formatColor: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: "smile", obj: "Engajamento aproveitando a febre da Copa.", structure: "• Funcionário faz cálculo exagerado:\n  📺 TV + ❄️ ar + 🥩 churrasqueira\n• Final:\n  \"A emoção do jogo já basta, não passe sufoco.\"" },
+            { day: 12, title: "Especial Dia dos Namorados", format: "CASAL / LIFESTYLE", formatColor: "bg-red-500/20 text-red-400 border-red-500/30", icon: "heart", obj: "Humanização + Conexão emocional.", structure: "• Casal em casa, conforto, rotina.\n• Frase principal:\n  \"Relacionamento saudável é dividir a vida… e diminuir a conta de luz ☀️❤️\"" },
+            { day: 15, title: "Quanto custa NÃO ter energia solar?", format: "REEL IMPACTO", formatColor: "bg-pink-500/20 text-pink-400 border-pink-500/30", icon: "video", obj: "Mostrar o impacto financeiro a longo prazo.", structure: "• Soma rápida na tela: conta x anos.\n• Comparação:\n  \"Isso poderia virar:\n  ✈️ viagem\n  🚗 carro\n  🏖️ férias\"" },
+            { day: 17, title: "Tour da instalação", format: "REEL BASTIDOR", formatColor: "bg-pink-500/20 text-pink-400 border-pink-500/30", icon: "play", obj: "Gerar confiança e mostrar profissionalismo.", structure: "Cenas rápidas:\n• Equipe Sunny chegando\n• Processo de instalação\n• Drone filmando de cima\n• Resultado final impecável." },
+            { day: 19, title: "Cliente recebendo a primeira conta", format: "ENCENAÇÃO", formatColor: "bg-purple-500/20 text-purple-400 border-purple-500/30", icon: "users", obj: "Mostrar o alívio pós-instalação.", structure: "• Pessoa tensa esperando um valor alto.\n• Abre o celular ou carta.\n• Conta vem no valor mínimo.\n• Reação: \"Só isso?\"" },
+            { day: 21, title: "Copa: Quem entende de economia torce assim", format: "LIFESTYLE / SAZONAL", formatColor: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: "trophy", obj: "Desejo + Posicionamento de marca.", structure: "• Casa bonita, família reunida.\n• TV ligada no jogo, ambiente climatizado.\n• Texto:\n  \"Energia solar é investimento de campeão ☀️🏆\"" },
+            { day: 23, title: "Festa Junina: A única fogueira", format: "TEMA JUNHO", formatColor: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: "flame", obj: "Conteúdo sazonal + divertido.", structure: "• Visual: Chapéu, camisa xadrez.\n• Ideia divertida:\n  \"A única fogueira que vale a pena é a da festa junina — não a do seu dinheiro.\"" },
+            { day: 24, title: "Festa Junina Sunny (Bastidor)", format: "TEMA JUNHO", formatColor: "bg-orange-500/20 text-orange-400 border-orange-500/30", icon: "flame", obj: "Humanizar a equipe.", structure: "• Equipe caracterizada na empresa.\n• Frases estilo correio elegante:\n  🔥 \"Porque queimar dinheiro na conta de luz ninguém merece\"" },
+            { day: 26, title: "3 aparelhos que mais gastam energia", format: "EDUCATIVO", formatColor: "bg-teal-500/20 text-teal-400 border-teal-500/30", icon: "info", obj: "Informar e gerar necessidade.", structure: "Mostrar consumo de:\n1. Chuveiro\n2. Ar-condicionado\n3. Torneira elétrica\n\nFinal:\n\"Agora imagina usar tudo sem medo.\"" },
+            { day: 28, title: "Perguntas que TODO cliente faz", format: "HUMOR / EDUCATIVO", formatColor: "bg-teal-500/20 text-teal-400 border-teal-500/30", icon: "help-circle", obj: "Tirar dúvidas frequentes de forma leve.", structure: "Funcionários respondendo rápido:\n• \"Funciona na chuva?\"\n• \"Tem energia à noite?\"\n• \"Precisa limpar?\"" },
+            { day: 30, title: "Quanto sua empresa poderia economizar?", format: "B2B", formatColor: "bg-blue-500/20 text-blue-400 border-blue-500/30", icon: "briefcase", obj: "Atrair clientes empresariais.", structure: "Mostrar imagens de nichos:\n• Comércio\n• Escritório\n• Clínica\nTexto: \"Sua empresa perde dinheiro sem perceber.\"" }
+        ];
 
-        // Preenche espaços vazios antes do dia 1
-        for (let i = 0; i < startOffset; i++) {
-            const emptyCell = document.createElement('div');
-            emptyCell.className = 'day-cell empty';
-            calendarGrid.appendChild(emptyCell);
-        }
+        const gridContainer = document.getElementById('posts-grid');
 
-        let activeCell = null;
-
-        // Preenche os dias
-        for (let day = 1; day <= daysInMonth; day++) {
-            const cell = document.createElement('div');
-            const post = postsData[day];
+        postsData.forEach((post, index) => {
+            const structureHtml = post.structure.replace(/\n/g, '<br>');
             
-            cell.className = `day-cell relative border border-slate-200 rounded-xl p-2 cursor-pointer flex flex-col justify-between bg-white`;
+            // Calcula o atraso da animação (stagger effect)
+            const delay = (index % 3) * 150; 
+
+            const card = document.createElement('div');
+            // Adiciona AOS para a entrada do card
+            card.setAttribute('data-aos', 'fade-up');
+            card.setAttribute('data-aos-delay', delay);
             
-            // Número do dia
-            const dayNum = document.createElement('span');
-            dayNum.className = `text-sm font-semibold ${post ? 'text-slate-800' : 'text-slate-400'}`;
-            dayNum.innerText = day;
-            cell.appendChild(dayNum);
+            card.className = "post-card bg-slate-800/80 backdrop-blur rounded-3xl p-7 border border-slate-700/80 flex flex-col h-full relative overflow-hidden group";
+            
+            card.innerHTML = `
+                <!-- Detalhe de luz sutil no topo do card -->
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-            // Conteúdo (se houver post)
-            if (post) {
-                cell.classList.add('hover:border-yellow-400');
-                
-                const dotColorMap = {
-                    pink: 'bg-pink-500',
-                    blue: 'bg-blue-500',
-                    green: 'bg-emerald-500',
-                    orange: 'bg-orange-500',
-                    indigo: 'bg-indigo-500',
-                    teal: 'bg-teal-500',
-                    red: 'bg-red-500',
-                    purple: 'bg-purple-500'
-                };
-
-                const contentDiv = document.createElement('div');
-                contentDiv.className = 'mt-1';
-                
-                // Bolinha e formato
-                contentDiv.innerHTML = `
-                    <div class="flex items-center gap-1 mb-1">
-                        <div class="w-2 h-2 rounded-full ${dotColorMap[post.color]}"></div>
-                        <span class="text-[0.6rem] uppercase tracking-tighter text-slate-500 truncate leading-none">${post.format}</span>
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-slate-900 border border-slate-700 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow-md group-hover:bg-yellow-400 group-hover:border-yellow-400 group-hover:text-slate-900 transition-all">
+                            ${post.day}
+                        </span>
+                        <span class="text-sm font-bold text-slate-400 uppercase tracking-widest group-hover:text-slate-300 transition-colors">Junho</span>
                     </div>
-                    <p class="text-xs font-medium text-slate-800 leading-tight line-clamp-2">${post.title}</p>
-                `;
-                cell.appendChild(contentDiv);
-
-                // Evento de clique
-                cell.addEventListener('click', () => {
-                    if (activeCell) activeCell.classList.remove('active');
-                    cell.classList.add('active');
-                    activeCell = cell;
-                    showDetails(day, post, dotColorMap[post.color]);
-                });
-            } else {
-                cell.classList.add('bg-slate-50', 'opacity-60', 'cursor-default');
-            }
-
-            calendarGrid.appendChild(cell);
-        }
-
-        // Função para mostrar detalhes no painel da direita
-        function showDetails(day, post, colorClass) {
-            document.getElementById('empty-state').classList.add('hidden');
-            const detailPanel = document.getElementById('content-detail');
-            detailPanel.classList.remove('hidden');
-
-            document.getElementById('detail-date').innerText = `${day} de Junho`;
+                    <span class="text-[0.65rem] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border ${post.formatColor} flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="${post.icon}" class="w-3.5 h-3.5"></i> ${post.format}
+                    </span>
+                </div>
+                
+                <h3 class="font-heading text-xl font-bold text-white mb-5 leading-snug group-hover:text-yellow-400 transition-colors">${post.title}</h3>
+                
+                <div class="bg-slate-900/50 p-5 rounded-2xl mb-6 flex-1 border border-slate-700/50 group-hover:bg-slate-900/80 transition-colors">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i data-lucide="layout-list" class="w-4 h-4 text-slate-400"></i> Roteiro / Visual
+                    </h4>
+                    <p class="text-sm text-slate-300 leading-relaxed font-medium">
+                        ${structureHtml}
+                    </p>
+                </div>
+                
+                <div class="mt-auto pt-4 relative border-t border-slate-800">
+                    <h4 class="text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="target" class="w-3.5 h-3.5 text-yellow-500"></i> Foco do Post
+                    </h4>
+                    <p class="text-sm text-slate-200 font-bold">${post.obj}</p>
+                </div>
+            `;
             
-            const formatEl = document.getElementById('detail-format');
-            formatEl.innerText = post.format;
-            // Estilização simples baseada na cor da tag
-            formatEl.className = `tag text-white ${colorClass}`;
+            gridContainer.appendChild(card);
+        });
 
-            document.getElementById('detail-title').innerText = post.title;
-            
-            // Processa a estrutura para adicionar emojis/pontos
-            let structureHtml = post.structure.replace(/\n/g, '<br>');
-            document.getElementById('detail-structure').innerHTML = structureHtml;
-            
-            const objContainer = document.getElementById('objective-container');
-            if (post.obj) {
-                objContainer.classList.remove('hidden');
-                document.getElementById('detail-objective').innerText = post.obj;
-            } else {
-                objContainer.classList.add('hidden');
-            }
-        }
+        // Re-inicializa os ícones gerados
+        lucide.createIcons();
     </script>
 </body>
 </html>
